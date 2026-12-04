@@ -22,5 +22,4 @@ public class PingController {
 
     public record AppInfo(String status, String app){}
     
-    //"status:ok app:"
 }
