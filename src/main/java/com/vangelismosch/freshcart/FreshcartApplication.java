@@ -1,4 +1,4 @@
-package com.example.freshcart;
+package com.vangelismosch.freshcart;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
