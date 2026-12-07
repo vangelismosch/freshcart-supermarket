@@ -1,0 +1,20 @@
+services:
+  postgres:                      # the service name (you'll use it in "docker compose exec postgres …")
+    image: postgres:18
+    environment:
+      POSTGRES_DB: freshcart
+      POSTGRES_USER: freshcart
+      POSTGRES_PASSWORD: freshcart
+    ports:
+      - "5432:5432"
+    volumes:
+      - freshcart-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U freshcart freshcart"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+
+volumes:
+  freshcart-db-data:
