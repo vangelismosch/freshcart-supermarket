@@ -1,0 +1,16 @@
+# application.yaml: the structure is visible, nothing repeats
+spring:
+  application:
+    name: freshcart
+  datasource:
+    url: jdbc:postgresql://localhost:5432/freshcart
+    username: ${DB_USERNAME:freshcart}
+    password: ${DB_PASSWORD:freshcart}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+management:
+  endpoint:
+    health:
+      show-details: always
