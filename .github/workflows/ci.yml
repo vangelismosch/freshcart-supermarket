@@ -1,0 +1,42 @@
+name: CI                  #Whats it is called, shows the function of the file
+
+on:                       #When it runs (triggers)
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build and test
+        run: ./mvnw -B verify
+    
+    
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: freshcart
+          POSTGRES_USER: freshcart
+          POSTGRES_PASSWORD: freshcart
+        ports: 
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U freshcart -d freshcart"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+        
+
