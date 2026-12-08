@@ -17,7 +17,7 @@ public class PingController {
 
     @GetMapping("/api/v1/ping")
     public AppInfo getMethodName( ) {
-        return new AppInfo("ok", app);
+        return new AppInfo("pong", app);
     }
 
     public record AppInfo(String status, String app){}
