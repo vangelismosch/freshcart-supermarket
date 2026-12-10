@@ -1,5 +1,6 @@
 package com.vangelismosch.freshcart.product;
 
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +18,7 @@ public class ProductService {
         this.productRepository=productRepository;
     }
     
-
+    //POST with body
     @Transactional 
     public ProductResponse create(CreateProductRequest req){
 
@@ -32,4 +33,13 @@ public class ProductService {
         return ProductResponse.from(saved);
     }
 
+
+    //For GET with id param
+    @Transactional(readOnly = true)
+    public ProductResponse getProduct(Long id){
+        
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND,"Product "+ id + " is not found"));
+        return ProductResponse.from(product);
+    }
 }
