@@ -1,4 +1,4 @@
-package com.vangelismosch.freshcart.controller;
+package com.vangelismosch.freshcart.ping;
 
 import org.springframework.web.bind.annotation.RestController;
 
