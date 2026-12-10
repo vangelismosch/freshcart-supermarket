@@ -1,7 +1,6 @@
 package com.vangelismosch.freshcart.product;
 
 import java.util.List;
-
 import org.springframework.data.domain.Page;
 
 public record PageResponse<T>(

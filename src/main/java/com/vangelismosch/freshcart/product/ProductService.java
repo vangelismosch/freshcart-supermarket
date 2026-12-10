@@ -47,7 +47,6 @@ public class ProductService {
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> list(Pageable pageable){
         return PageResponse.from(productRepository.findAll(pageable).map(ProductResponse::from));
-        
     }
 
 
