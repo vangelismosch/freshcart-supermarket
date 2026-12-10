@@ -55,13 +55,13 @@ public class Product {
     public Product(
         String sku,
         String name,
-        String decription,
+        String description,
         BigDecimal price,
         Unit unit
     )   {
         this.sku = sku;
         this.name = name;
-        this.description = decription;
+        this.description = description;
         this.price = price;
         this.unit = unit;
     }
