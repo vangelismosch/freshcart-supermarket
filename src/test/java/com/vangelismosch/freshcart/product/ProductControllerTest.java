@@ -33,8 +33,7 @@ public class ProductControllerTest {
         mockMvc.perform(get("/api/v1/products/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Fresh Milk 1L"));
-
-
-
     }
+
+    
 }
