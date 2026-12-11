@@ -42,8 +42,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id){
         
-        Product product = productRepository.findById(id)
-                .orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND,"Product "+ id + " is not found"));
+        Product product = findOrThrow(id);
         return ProductResponse.from(product);
     }
 
@@ -55,9 +54,7 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, UpdateProductRequest request){
         
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product " + id + " is not found"));
-        
+        Product product = findOrThrow(id);
         product.changeDetails(request.name(),request.description(), request.price(),request.unit());
 
         return ProductResponse.from(product);
@@ -66,19 +63,22 @@ public class ProductService {
 
     @Transactional
     public ProductResponse activateProductWithId(Long id){
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product not found"));
+        Product product = findOrThrow(id);
         product.activate();
         return ProductResponse.from(product);
     }
 
     @Transactional
     public void deactivateProductWithId(Long id){
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product "+ id + " is not found"));
+        Product product = findOrThrow(id);
         product.deactivate(); 
     }
 
+    private Product findOrThrow(Long id){
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product " + id + " is not found"));
+        
+    }
 
 }
 
