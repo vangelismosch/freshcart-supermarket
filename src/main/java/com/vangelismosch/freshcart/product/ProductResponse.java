@@ -15,8 +15,4 @@ public record ProductResponse(
                     p.getDescription(),p.getPrice(),p.getUnit(),
                     p.isActive(),p.getCreatedAt());
         }
-
-
-    
-    
 }
