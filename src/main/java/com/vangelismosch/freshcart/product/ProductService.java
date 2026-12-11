@@ -1,8 +1,11 @@
 package com.vangelismosch.freshcart.product;
 
 
+import java.math.BigDecimal;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,8 +42,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id){
         
-        Product product = productRepository.findById(id)
-                .orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND,"Product "+ id + " is not found"));
+        Product product = findOrThrow(id);
         return ProductResponse.from(product);
     }
 
@@ -49,6 +51,34 @@ public class ProductService {
         return PageResponse.from(productRepository.findAll(pageable).map(ProductResponse::from));
     }
 
+    @Transactional
+    public ProductResponse update(Long id, UpdateProductRequest request){
+        
+        Product product = findOrThrow(id);
+        product.changeDetails(request.name(),request.description(), request.price(),request.unit());
+
+        return ProductResponse.from(product);
+
+    }
+
+    @Transactional
+    public ProductResponse activateProductWithId(Long id){
+        Product product = findOrThrow(id);
+        product.activate();
+        return ProductResponse.from(product);
+    }
+
+    @Transactional
+    public void deactivateProductWithId(Long id){
+        Product product = findOrThrow(id);
+        product.deactivate(); 
+    }
+
+    private Product findOrThrow(Long id){
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product " + id + " is not found"));
+        
+    }
 
 }
 

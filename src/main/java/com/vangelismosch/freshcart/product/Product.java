@@ -78,9 +78,20 @@ public class Product {
 
     public void setName(String name){this.name=name;}
     public void setDescription(String description){this.description = description;}
+    public void setUnit(Unit unit){this.unit = unit;}
     public void setPrice(BigDecimal price){this.price = price;}
     public void setActive(boolean active){this.active=active;}
     
 
+
+    //For PUT http method
+    public void changeDetails(String name, String description, BigDecimal price, Unit unit){
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.unit = unit;
+    }
+    public void deactivate(){this.active=false;}
+    public void activate(){this.active=true;}
 
 }
