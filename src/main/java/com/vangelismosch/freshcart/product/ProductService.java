@@ -1,37 +1,42 @@
 package com.vangelismosch.freshcart.product;
 
 
-import java.math.BigDecimal;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.vangelismosch.freshcart.categories.Category;
+import com.vangelismosch.freshcart.categories.CategoryRepository;
 
 
 @Service
 public class ProductService {
 
+    private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
     
     //Service Constructor with The repository being injected.
-    public ProductService(ProductRepository productRepository){
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository){
         this.productRepository=productRepository;
+        this.categoryRepository = categoryRepository;
     }
     
     //POST with body
     @Transactional 
-    public ProductResponse create(CreateProductRequest req){
+    public ProductResponse create(CreateProductRequest request){
 
         //Check if product exists: If yes return CONFLICT(409)
-        if (productRepository.existsBySku(req.sku())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"SKU already exists " + req.sku());
+        if (productRepository.existsBySku(request.sku())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"SKU already exists " + request.sku());
         }
+        Category category = findOrThrowCategory(request.categoryId());
+
         //Repository returns the product saved
-        Product saved = productRepository.save(new Product(req.sku(),req.name(),req.description(),req.price(),req.unit()));
+        Product saved = productRepository.save(new Product(request.sku(),request.name(),request.description(),request.price(),request.unit(), category));
         
         //Return a ProductResponse through a static method
         return ProductResponse.from(saved);
@@ -54,8 +59,11 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, UpdateProductRequest request){
         
+
         Product product = findOrThrow(id);
-        product.changeDetails(request.name(),request.description(), request.price(),request.unit());
+        Category category = findOrThrowCategory(request.categoryId());
+        
+        product.changeDetails(request.name(),request.description(), request.price(),request.unit(), category);
 
         return ProductResponse.from(product);
 
@@ -79,7 +87,10 @@ public class ProductService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product " + id + " is not found"));
         
     }
-
+    private Category findOrThrowCategory(Long id){
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category with id: " + id + ", does not exist"));
+    }
 }
 
 
