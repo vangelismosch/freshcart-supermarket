@@ -195,4 +195,41 @@ class ProductApiTest {
                 
         assertThat(saved.isActive()).isTrue();
     }
+
+    @Test
+    void createProductWithUnknownCategoryReturns400()throws Exception{
+        String json = """
+            {
+                "sku": "MONSTER-WHITE",
+                "name" : "Monster Ultra",
+                "description" : "Energy drink for cringe ass grown men",
+                "price" : 1.17 ,
+                "unit" : "LITRE",
+                "categoryId": 9999
+            }                   
+        """;
+
+        mockMvc.perform(post("/api/v1/products").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest());
+    } 
+
+    @Test
+    void createProductReturnsCategoryIdAndName()throws Exception{
+        String json = """
+            {
+                "sku": "MONSTER-WHITE",
+                "name" : "Monster Ultra",
+                "description" : "Energy drink for cringe ass grown men",
+                "price" : 1.17 ,
+                "unit" : "LITRE",
+                "categoryId": 1
+            }                   
+        """;
+
+        mockMvc.perform(post("/api/v1/products").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.categoryId").value(category.getId()))
+                .andExpect(jsonPath("$.categoryName").value("Dairy"));
+    }
+    
 }
