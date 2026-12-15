@@ -16,10 +16,10 @@ spring:
       ddl-auto: validate
     open-in-view: false
 management:
-#DOnt forget to 
-  #logging:
-    #level:
-      #org.hibernate.SQL: debug
   endpoint:
     health:
       show-details: always
+
+logging:
+    level:
+      org.hibernate.SQL: debug
