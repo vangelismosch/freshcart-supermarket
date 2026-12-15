@@ -58,6 +58,13 @@ public class CategoryService {
         if (categoryRepository.existsByNameIgnoreCase(request.name())){
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Category with that name already exists");
         }
+                
+        Category uncategorised = categoryRepository.findByNameIgnoreCase("Uncategorised")
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,"Cant update unCategorised"));
+        
+        if (id.equals(uncategorised.getId())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cant update unCategorised");
+        }
         category.setName(request.name());
     }
 
@@ -71,14 +78,14 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Category does not exist"));
 
-        //Check you arent deleting uncategorised
-        renameUncategorisedThrows(category.getName());
-
+        if (category.getName().equals("Uncategorised")){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cant delete unCategorised");
+        }
         categoryRepository.delete(category);
-        
-
     }
-    public boolean renameUncategorisedThrows(String name){
+
+    //helper
+    public boolean renameOrDeleteUncategorisedThrows(String name){
         if (name.equals("Uncategorised")){
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Cannot delete Uncategorised");
         }
