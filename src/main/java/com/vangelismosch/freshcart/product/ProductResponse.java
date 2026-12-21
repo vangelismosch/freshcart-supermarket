@@ -7,7 +7,7 @@ import java.time.Instant;
 public record ProductResponse(
         Long id, String sku, String name, 
         String description, BigDecimal price, 
-        Unit unit, boolean active, Instant createdAt, Instant UpdatedAt, Long categoryId, String categoryName
+        Unit unit, boolean active, Instant createdAt, Instant updatedAt, Long categoryId, String categoryName
    
     ) {
        

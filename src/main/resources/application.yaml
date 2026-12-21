@@ -20,6 +20,6 @@ management:
     health:
       show-details: always
 
-logging:
-    level:
-      org.hibernate.SQL: debug
+# logging:
+#     level:
+#       org.hibernate.SQL: debug

@@ -27,7 +27,7 @@ public class ProductControllerTest {
     void getProductReturns200WithTheFields() throws Exception{
         
 
-        when(productService.getProduct(1L)).thenReturn(
+        when(productService.get(1L)).thenReturn(
             // if your record is: record ProductResponse(Long id, String sku, String name, String description,
             //BigDecimal price, Unit unit, boolean active, Instant createdAt)
             new ProductResponse(1L, "DAI-MILK-1L", "Fresh Milk 1L", "Full fat",

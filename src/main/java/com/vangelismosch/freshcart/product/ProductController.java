@@ -46,7 +46,7 @@ public class ProductController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProduct(@PathVariable Long id) {
         ProductResponse response;
-        response = service.getProduct(id);
+        response = service.get(id);
         return ResponseEntity.ok(response);
     }
     
@@ -69,13 +69,13 @@ public class ProductController {
     @PutMapping("/{id}/activate")
     public ResponseEntity<ProductResponse> activateProductWithId(@PathVariable Long id){
         
-        ProductResponse response = service.activateProductWithId(id);
+        ProductResponse response = service.activate(id);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deactivateProductWithId(@PathVariable Long id){
-        service.deactivateProductWithId(id);
+        service.deactivate(id);
         return ResponseEntity.noContent().build();
     }
 

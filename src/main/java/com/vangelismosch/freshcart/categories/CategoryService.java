@@ -2,37 +2,41 @@ package com.vangelismosch.freshcart.categories;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
+import com.vangelismosch.freshcart.exception.ConflictException;
+import com.vangelismosch.freshcart.exception.NotFoundException;
 import com.vangelismosch.freshcart.product.ProductRepository;
 
 
 @Service
 public class CategoryService {
 
-     private final CategoryRepository categoryRepository;
-     private final ProductRepository productRepository;
+    private static final String UNCATEGORISED = "Uncategorised";
+    private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
+    //INIT beans
     public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository){
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
     }
 
+    //CRUD: Category Endpoint, POST + RequestBody
     @Transactional
     public CategoryResponse create(CategoryRequest request){
 
-        if (categoryRepository.existsByNameIgnoreCase(request.name())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Just to reason with you");
-        }
+        //If category Name exists already then THROW, else continue
+        ensureNameIsAvailable(request.name());
 
         Category category = categoryRepository.save(new Category(request.name()));
 
         return CategoryResponse.from(category);
     }
 
+   
+    //CRUD: Category Endpoint, GET. Returns all categories with summaries(count)
     @Transactional(readOnly = true)
     public List<CategorySummary> getAllCategoriesRequest(){
         List<CategorySummary> categoriesSummaries = categoryRepository.findAllCategoriesWithProductCountActiveOnly();
@@ -40,55 +44,80 @@ public class CategoryService {
         return categoriesSummaries;
     }
 
+    //CRUD: GET /{id}    
     @Transactional(readOnly = true)
     public CategorySummary getCategoryWithIdRequest(Long id){
 
-        CategorySummary categorySummary = categoryRepository.findCategoryWithProductCountActiveOnly(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Kokoyefskis trans"));
+        //If the id doesnt match any category Throw. Returns count only with active products
+        CategorySummary categorySummary = findSummaryOrThrow(id);
 
         return categorySummary;
     }
 
+    //CRUD: PUT /{id} + RequestBody
     @Transactional
     public void updateCategoryName(Long id, CategoryRequest request){
 
-        Category category = categoryRepository.findById(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Category id doesnt exist"));
+        Category category = findByIdOrThrow(id);
         
-        if (categoryRepository.existsByNameIgnoreCase(request.name())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Category with that name already exists");
-        }
-                
-        Category uncategorised = categoryRepository.findByNameIgnoreCase("Uncategorised")
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,"Cant update unCategorised"));
+        //If new category name is already used THROW, else Continue
+        ensureNameIsAvailable(request.name());
         
-        if (id.equals(uncategorised.getId())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cant update unCategorised");
-        }
+        ensureNotProtected(category);
+
+
         category.setName(request.name());
     }
 
+    //CRUD: DELETE /{id}
     @Transactional
     public void deleteCategoryWithNoProducts(Long id){
-        
-        if (productRepository.existsByCategoryId(id) ){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Still has products");
-        }
+        //category exists by id
+        Category category = findByIdOrThrow(id);
 
-        Category category = categoryRepository.findById(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Category does not exist"));
+        ensureNotProtected(category);
 
-        if (category.getName().equals("Uncategorised")){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cant delete unCategorised");
-        }
+
+        //If category has at least 1 product THROW, else continue
+        ensureHasNoProducts(category);
+
+
+
         categoryRepository.delete(category);
     }
 
-    //helper
-    public boolean renameOrDeleteUncategorisedThrows(String name){
-        if (name.equals("Uncategorised")){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cannot delete Uncategorised");
+    
+
+    //===============HELPERS================
+     private void ensureNameIsAvailable(String categoryName) {
+        if (categoryRepository.existsByNameIgnoreCase(categoryName)){
+            throw new ConflictException(String.format("Category '%s' already exists",categoryName));
         }
-        return false;
     }
+    private CategorySummary findSummaryOrThrow(Long requestId) {
+        return categoryRepository.findCategoryWithProductCountActiveOnly(requestId)
+                    .orElseThrow(() -> new NotFoundException(String.format("Category with id: '%d', not found",requestId)));
+        
+    }
+
+    private Category findByIdOrThrow(Long requestId) {
+        return categoryRepository.findById(requestId)
+                    .orElseThrow(() -> new NotFoundException(String.format("Category with id: '%d', not found",requestId)));
+        
+    }
+    private void ensureHasNoProducts(Category category) {
+        if (productRepository.existsByCategoryId(category.getId()) ){
+            throw new ConflictException(String.format("Category '%s' still has products",category.getName()));
+        }
+    }
+
+    private void ensureNotProtected(Category category){
+        if (UNCATEGORISED.equals(category.getName())){
+            throw new ConflictException(
+                String.format( "Category 'Uncategorised' is protected")
+            );
+        }
+    }
+    
+
 }

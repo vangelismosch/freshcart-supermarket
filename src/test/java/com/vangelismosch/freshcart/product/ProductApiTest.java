@@ -163,7 +163,7 @@ class ProductApiTest {
     }
     @Test
     void deleteUnknownProductReturns404() throws Exception{
-        Product saved = productRepository.save(new Product("TST-CHERRY","AAA Cherry",null,new BigDecimal("2.00"),Unit.KG,category));
+        productRepository.save(new Product("TST-CHERRY","AAA Cherry",null,new BigDecimal("2.00"),Unit.KG,category));
         
         mockMvc.perform(delete("/api/v1/products/99999"))
                 .andExpect(status().isNotFound());
