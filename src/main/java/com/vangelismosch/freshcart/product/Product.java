@@ -6,7 +6,7 @@ import java.time.Instant;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.vangelismosch.freshcart.categories.Category;
+import com.vangelismosch.freshcart.category.Category;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

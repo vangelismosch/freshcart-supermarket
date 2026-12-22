@@ -6,8 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vangelismosch.freshcart.categories.Category;
-import com.vangelismosch.freshcart.categories.CategoryRepository;
+import com.vangelismosch.freshcart.category.Category;
+import com.vangelismosch.freshcart.category.CategoryRepository;
 import com.vangelismosch.freshcart.exception.BadRequestException;
 import com.vangelismosch.freshcart.exception.ConflictException;
 import com.vangelismosch.freshcart.exception.NotFoundException;

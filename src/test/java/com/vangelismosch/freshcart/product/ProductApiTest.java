@@ -18,8 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.vangelismosch.freshcart.categories.Category;
-import com.vangelismosch.freshcart.categories.CategoryRepository;
+import com.vangelismosch.freshcart.category.Category;
+import com.vangelismosch.freshcart.category.CategoryRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -78,7 +78,8 @@ class ProductApiTest {
         
 
         mockMvc.perform(post("/api/v1/products").contentType(MediaType.APPLICATION_JSON).content(json))
-                .andExpect(status().isConflict());//409 CONFLICT
+                .andExpect(status().isConflict())//409 CONFLICT
+                .andExpect(jsonPath("$.detail").value("SKU already exists: 'MONSTER-YELLOW'"));
 
     }
     
@@ -135,6 +136,7 @@ class ProductApiTest {
                 .andExpect(jsonPath("$.unit").value("LITRE"));
     }
 
+    //GLOBAL EXCEPTION HANDLING TEST
     @Test
     void updateProductWithFakeIdReturns404() throws Exception{
         String json = """
@@ -148,7 +150,9 @@ class ProductApiTest {
         
         """;
         mockMvc.perform(put("/api/v1/products/99999").contentType(MediaType.APPLICATION_JSON).content(json))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Product with ID '99999' not found"));
                 
     }
     @Test

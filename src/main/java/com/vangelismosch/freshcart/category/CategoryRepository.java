@@ -1,4 +1,4 @@
-package com.vangelismosch.freshcart.categories;
+package com.vangelismosch.freshcart.category;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +22,7 @@ public interface CategoryRepository extends JpaRepository<Category,Long>{
         
         //group by c.id, c.name: Aggregates count(p.id) per category so each Category appears once in the output/
         @Query("""
-        select new com.vangelismosch.freshcart.categories.CategorySummary(c.id, c.name, count(p.id))
+        select new com.vangelismosch.freshcart.category.CategorySummary(c.id, c.name, count(p.id))
         from Category c
         left join Product p on p.category = c and p.active = true
         group by c.id, c.name  
@@ -31,7 +31,7 @@ public interface CategoryRepository extends JpaRepository<Category,Long>{
         List<CategorySummary> findAllCategoriesWithProductCountActiveOnly();
 
         @Query("""
-        select new com.vangelismosch.freshcart.categories.CategorySummary(c.id, c.name, count(p.id))
+        select new com.vangelismosch.freshcart.category.CategorySummary(c.id, c.name, count(p.id))
         from Category c
         left join Product p on p.category = c and p.active = true
         where c.id = :categoryId

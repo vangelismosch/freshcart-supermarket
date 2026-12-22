@@ -1,4 +1,4 @@
-package com.vangelismosch.freshcart.categories;
+package com.vangelismosch.freshcart.category;
 
 import java.util.List;
 
