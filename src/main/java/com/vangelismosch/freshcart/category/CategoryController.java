@@ -1,4 +1,4 @@
-package com.vangelismosch.freshcart.categories;
+package com.vangelismosch.freshcart.category;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

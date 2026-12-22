@@ -39,5 +39,6 @@ public class ProductControllerTest {
                 .andExpect(jsonPath("$.name").value("Fresh Milk 1L"));
     }
 
+    
 
 }
